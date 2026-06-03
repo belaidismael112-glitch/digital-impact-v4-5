@@ -1,0 +1,39 @@
+{
+  "name": "digital-impact-v4",
+  "version": "4.5.0",
+  "description": "Plateforme professionnelle de suivi geographique temps reel, supervision et messagerie operationnelle avec lancement local one-click.",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js",
+    "dev": "node server.js",
+    "start:local": "node scripts/start-local.js",
+    "start:oneclick": "node scripts/start-oneclick.js",
+    "stop:oneclick": "node scripts/stop-oneclick.js",
+    "status:oneclick": "node scripts/status-oneclick.js",
+    "test": "node --test tests/*.test.js",
+    "test:ci": "node --test tests/*.test.js",
+    "docker:build": "docker build -t digital-impact-v4:local .",
+    "docker:config": "docker compose config",
+    "docker:up": "docker compose up --build",
+    "docker:down": "docker compose down --remove-orphans",
+    "docker:logs": "docker compose logs -f app nginx postgres"
+  },
+  "keywords": [
+    "geolocation",
+    "realtime",
+    "leaflet",
+    "socket.io",
+    "tracking",
+    "admin"
+  ],
+  "author": "BELAID ISMAIL",
+  "license": "MIT",
+  "dependencies": {
+    "express": "^4.21.2",
+    "socket.io": "^4.8.1",
+    "pg": "^8.16.0"
+  },
+  "engines": {
+    "node": ">=18"
+  }
+}

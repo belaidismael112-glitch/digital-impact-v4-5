@@ -1,0 +1,33 @@
+Digital Impact V4.5.0 - Route / Demo GPS real fix
+
+Resultat de verification:
+- 510/510 tests passed
+- 0 failed
+- 0 skipped
+
+Correctifs appliques:
+1. Demo GPS isolee du GPS reel du navigateur.
+   - Le watchPosition est arrete pendant la demo.
+   - Tout point GPS reel recu pendant une session demo active est ignore cote serveur.
+
+2. Une nouvelle Demo GPS nettoie les anciennes donnees demo du meme agent.
+   - Suppression des anciens trips/source=demo pour eviter les diagonales entre anciennes sessions et nouvelle session.
+   - Fermeture propre de toute session active avant demarrage demo.
+
+3. D/A stables et logiques.
+   - D provient uniquement de trip.departure.
+   - A apparait uniquement apres fin de session/demo.
+   - Le marker mobile ne peut plus deplacer D.
+
+4. Trajet progressif et coherent.
+   - Pendant la demo: le trajet affiche D -> position courante uniquement.
+   - Apres la demo: le trajet complet D -> A est conserve.
+   - Admin et user lisent les points de la meme session courante, pas l'historique melange.
+
+5. Routage externe.
+   - Demo GPS n'utilise pas ORS/OSRM pour eviter les snap externes faux.
+   - Les trajets reels peuvent encore utiliser ORS apres completion avec fallback raw.
+
+Execution test:
+- Commande: npm test
+- Log: TEST_RUN_ROUTE_REAL_FIX.log

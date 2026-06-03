@@ -1,0 +1,23 @@
+# Optional: OSRM inside Docker.
+# Prepare ./.runtime/osrm-data/tunisia-latest.osrm* first, then run:
+# docker compose -f docker-compose.yml -f docker-compose.osrm.yml up --build
+services:
+  osrm:
+    image: osrm/osrm-backend:latest
+    restart: unless-stopped
+    working_dir: /data
+    command: ["osrm-routed", "--algorithm", "mld", "--port", "5000", "/data/tunisia-latest.osrm"]
+    volumes:
+      - ./.runtime/osrm-data:/data:ro
+    ports:
+      - "${OSRM_PUBLIC_PORT:-5000}:5000"
+
+  app:
+    depends_on:
+      postgres:
+        condition: service_healthy
+      osrm:
+        condition: service_started
+    environment:
+      OSRM_URL: http://osrm:5000
+      DEMO_OSRM_URL: http://osrm:5000

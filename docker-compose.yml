@@ -1,0 +1,95 @@
+services:
+  postgres:
+    image: postgres:16-alpine
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: ${POSTGRES_DB:-digitalimpact}
+      POSTGRES_USER: ${POSTGRES_USER:-digitalimpact}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-ChangeThisPostgresPassword!}
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U $$POSTGRES_USER -d $$POSTGRES_DB"]
+      interval: 10s
+      timeout: 5s
+      retries: 12
+
+  app:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    restart: unless-stopped
+    depends_on:
+      postgres:
+        condition: service_healthy
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
+    environment:
+      NODE_ENV: production
+      PORT: 3000
+      HOST: 0.0.0.0
+      TRUST_PROXY: ${TRUST_PROXY:-true}
+      DB_DRIVER: postgres
+      DATABASE_URL: postgresql://${POSTGRES_USER:-digitalimpact}:${POSTGRES_PASSWORD:-ChangeThisPostgresPassword!}@postgres:5432/${POSTGRES_DB:-digitalimpact}
+      DATABASE_SSL: ${DATABASE_SSL:-false}
+      DB_CONNECT_RETRIES: ${DB_CONNECT_RETRIES:-30}
+      DB_CONNECT_RETRY_DELAY_MS: ${DB_CONNECT_RETRY_DELAY_MS:-2500}
+      PG_POOL_MAX: ${PG_POOL_MAX:-10}
+      ALLOW_LAN_ORIGINS: ${ALLOW_LAN_ORIGINS:-false}
+      ALLOWED_ORIGINS: ${ALLOWED_ORIGINS:-http://localhost:8080,http://127.0.0.1:8080}
+      ADMIN_USERNAME: ${ADMIN_USERNAME:-admin}
+      ADMIN_PASSWORD: ${ADMIN_PASSWORD:-DigitalImpactAdmin!2026}
+      ADMIN_FULL_NAME: ${ADMIN_FULL_NAME:-Administrateur principal}
+      ADMIN_ROLE: ${ADMIN_ROLE:-Superviseur}
+      FORCE_BOOTSTRAP_ADMIN_SYNC: ${FORCE_BOOTSTRAP_ADMIN_SYNC:-true}
+      DEFAULT_AGENT_USERNAME: ${DEFAULT_AGENT_USERNAME:-user}
+      DEFAULT_AGENT_PASSWORD: ${DEFAULT_AGENT_PASSWORD:-User12345!}
+      DEFAULT_AGENT_FULL_NAME: ${DEFAULT_AGENT_FULL_NAME:-Utilisateur agent}
+      DEFAULT_AGENT_ROLE: ${DEFAULT_AGENT_ROLE:-Agent terrain}
+      DEFAULT_AGENT_DEVICE: ${DEFAULT_AGENT_DEVICE:-Terminal mobile}
+      FORCE_BOOTSTRAP_AGENT_SYNC: ${FORCE_BOOTSTRAP_AGENT_SYNC:-true}
+      ROUTING_PROVIDER: ${ROUTING_PROVIDER:-osrm}
+      ROUTING_BASE_URL: ${ROUTING_BASE_URL:-}
+      ORS_API_KEY: ${ORS_API_KEY:-}
+      ORS_PROFILE: ${ORS_PROFILE:-driving-car}
+      ROUTING_TIMEOUT_MS: ${ROUTING_TIMEOUT_MS:-12000}
+      OSRM_ENABLED: ${OSRM_ENABLED:-true}
+      OSRM_URL: ${OSRM_URL:-http://host.docker.internal:5001}
+      OSRM_PROFILE: ${OSRM_PROFILE:-driving}
+      OSRM_OVERVIEW: ${OSRM_OVERVIEW:-full}
+      DEMO_OSRM_URL: ${DEMO_OSRM_URL:-http://host.docker.internal:5001}
+      DEMO_OSRM_PROFILE: ${DEMO_OSRM_PROFILE:-driving}
+      DEMO_REQUIRE_REAL_ROUTER: ${DEMO_REQUIRE_REAL_ROUTER:-true}
+      DEMO_ALLOW_MANUAL_FALLBACK: ${DEMO_ALLOW_MANUAL_FALLBACK:-false}
+      DEMO_ROUTING_TIMEOUT_MS: ${DEMO_ROUTING_TIMEOUT_MS:-12000}
+      SESSION_TTL_HOURS: ${SESSION_TTL_HOURS:-8}
+      LOGIN_MAX_FAILS: ${LOGIN_MAX_FAILS:-10}
+      LOGIN_WINDOW_MINUTES: ${LOGIN_WINDOW_MINUTES:-15}
+      IP_RATE_MAX: ${IP_RATE_MAX:-240}
+      IP_RATE_WINDOW_SECONDS: ${IP_RATE_WINDOW_SECONDS:-60}
+    healthcheck:
+      test: ["CMD", "node", "-e", "require('http').get('http://127.0.0.1:3000/api/health', r => process.exit(r.statusCode < 500 ? 0 : 1)).on('error', () => process.exit(1))"]
+      interval: 15s
+      timeout: 5s
+      retries: 12
+      start_period: 20s
+
+  nginx:
+    image: nginx:1.27-alpine
+    restart: unless-stopped
+    depends_on:
+      app:
+        condition: service_healthy
+    ports:
+      - "${PUBLIC_PORT:-8080}:80"
+    volumes:
+      - ./docker/nginx.conf:/etc/nginx/conf.d/default.conf:ro
+    healthcheck:
+      test: ["CMD-SHELL", "wget -q -O - http://127.0.0.1/healthz >/dev/null || exit 1"]
+      interval: 15s
+      timeout: 5s
+      retries: 10
+      start_period: 15s
+
+volumes:
+  postgres_data:

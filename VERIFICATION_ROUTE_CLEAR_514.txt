@@ -1,0 +1,18 @@
+Digital Impact V4.5.0 - Route logique + effacement trajet
+
+Resultat verification:
+514/514 tests passed
+0 failed
+0 skipped
+
+Corrections incluses:
+- Demo GPS route remplacee par un itineraire local avec plusieurs virages: plus de ligne droite D -> A.
+- Trajet demo dense et progressif: D -> position actuelle pendant la demo, puis D -> A a la fin.
+- D reste le depart de session.
+- A apparait seulement apres fin de session/demo.
+- Ajout bouton Effacer trajet dans les controles terrain.
+- Ajout bouton Effacer dans les controles de carte.
+- Ajout API user POST /api/me/route/clear.
+- Ajout API admin POST /api/admin/route/:userId/clear.
+- Effacement supprime le trajet local/historique GPS de l'utilisateur cible et nettoie la carte.
+- Admin et user recoivent route:cleared pour ne pas garder un vieux trajet affiche.

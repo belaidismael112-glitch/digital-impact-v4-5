@@ -1,0 +1,11 @@
+Lancement local Digital Impact V4.5
+================================
+
+1) Double-cliquer sur start.bat
+2) Ouvrir http://127.0.0.1:3000
+3) Connexion administrateur:
+   - identifiant: admin
+   - mot de passe: DigitalImpactAdmin!2026
+
+Cette version est deja configuree pour le routage OpenRouteService.
+Si Internet est coupe, l'application continue de fonctionner, mais le trajet memorise peut repasser en rendu brut.

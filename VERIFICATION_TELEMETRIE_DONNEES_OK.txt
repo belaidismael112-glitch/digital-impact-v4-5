@@ -1,0 +1,31 @@
+VERIFICATION TELEMETRIE - DONNEES COURANTES OK
+
+Corrections appliquees:
+- Ajout du champ Source dans le panneau Telemetrie.
+- Les donnees affichees sont maintenant explicites:
+  * GPS reel = donnees fournies par l'appareil / navigateur.
+  * Demo GPS (OSRM) = simulation sur route OSRM reelle pour la video demo.
+  * GPS reel ancien = derniere position enregistree, pas une mesure live.
+- Ajout d'une note claire sous la Telemetrie pour eviter toute confusion pour un utilisateur normal.
+- Validation cote interface:
+  * latitude affichee seulement si elle est valide (-90..90)
+  * longitude affichee seulement si elle est valide (-180..180)
+  * precision affichee seulement si positive
+  * vitesse affichee seulement si positive
+  * batterie affichee seulement entre 0 et 100 %
+  * statut affiche en francais: Actif / Pause / Alerte
+- Validation cote serveur:
+  * source limitee a gps, demo, osrm-demo, history
+  * precision limitee a 0..5000 m
+  * vitesse limitee a 0..90 m/s
+  * cap limite a 0..360 degres
+  * batterie limitee a 0..100 %
+
+Verification:
+- npm test: 530/530 OK
+- node --check sur tous les fichiers JS: OK
+- /api/health local: OK
+
+Remarque importante:
+- En mode Actif, les valeurs viennent du vrai GPS Chrome/Windows + Battery API quand disponible.
+- En mode Demo GPS, les coordonnees et la vitesse sont simulees sur une route OSRM reelle, et l'interface l'indique clairement avec la source "Demo GPS (OSRM)".

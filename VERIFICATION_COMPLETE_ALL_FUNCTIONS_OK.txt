@@ -1,0 +1,37 @@
+VERIFICATION COMPLETE - DIGITAL IMPACT V4.5 OSRM EXPORT PRO READY
+Date: 2026-06-03
+
+Resultat general: OK pour la demonstration locale avec OSRM Tunisie sur http://127.0.0.1:5001
+
+Controle effectue:
+- ZIP ouvert dans un dossier propre: OK
+- Syntaxe JavaScript serveur/client/scripts/tests: OK
+- npm test: 521/521 tests passed
+- Preflight local: admin + user synchronises: OK
+- Configuration OSRM demo: http://127.0.0.1:5001, routage reel obligatoire, aucun fallback faux trajet: OK
+- API /api/health: OK
+- API /api/bootstrap: OK
+- Connexion admin: OK
+- Connexion agent: OK
+- /api/me admin et agent: OK
+- /api/demo/route avec OSRM: OK, source osrm-demo, route matched, playback genere
+- Messagerie directe: OK
+- Diffusion generale admin vers agents: OK
+- Alerte critique agent vers superviseur: OK
+- Creation compte agent: OK
+- Modification compte agent: OK
+- Vue administration /api/admin/overview: OK
+- Export admin utilisateurs CSV: OK
+- Export admin historique CSV: OK
+- Effacement trajet utilisateur: OK
+- Deconnexion agent/admin: OK
+- Export trajet frontend: couvert par test automatique export-route-download-regression, le bouton exporte le trajet visible sur la carte, y compris Demo GPS/OSRM.
+
+Condition importante pour la video demo:
+1) Garder OSRM Tunisie ouvert sur le port 5001.
+2) Lancer start.bat.
+3) Faire Ctrl+F5 dans le navigateur.
+4) Cliquer Effacer avant Demo GPS.
+5) Cliquer Demo GPS, puis Exporter trajet.
+
+Si OSRM est ferme, l'app refuse de dessiner un faux trajet au lieu de passer sur les batiments.

@@ -1,0 +1,24 @@
+Digital Impact V4.5.0 - correction finale stable
+
+Comptes garantis au demarrage:
+- admin / DigitalImpactAdmin!2026
+- user / User12345!
+
+Corrections appliquees:
+- Synchronisation forcee des comptes admin et user au demarrage.
+- Demarrage propre: le launcher coupe les anciens serveurs sur localhost:3000 avant de relancer.
+- Messagerie directe admin <-> user fiabilisee.
+- Diffusion admin -> agents fiabilisee.
+- Fallback automatique: la messagerie se resynchronise toutes les 2 secondes meme si Socket.IO rate un evenement.
+- Envoi protege contre les doubles clics.
+- Le reset password depuis admin est teste.
+
+Validation:
+- npm test: 26/26 tests passed.
+
+Utilisation:
+1. Fermer les anciennes fenetres de l'app.
+2. Lancer stop.bat dans l'ancien dossier si necessaire.
+3. Dezipper cette version dans un nouveau dossier.
+4. Lancer start.bat.
+5. Tester admin dans une fenetre et user dans une autre fenetre/incognito.

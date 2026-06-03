@@ -1,0 +1,374 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Digital Impact V4.5</title>
+  <meta name="description" content="Plateforme locale de suivi géographique temps réel, supervision et messagerie opérationnelle." />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" crossorigin="" />
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <div class="bg-orb orb-a"></div>
+  <div class="bg-orb orb-b"></div>
+  <canvas id="starfield" class="starfield"></canvas>
+  <div id="criticalAlertBanner" class="critical-alert-banner hidden"></div>
+
+  <!-- ── Auth ─────────────────────────────────────────────────────────── -->
+  <section class="auth-shell" id="authShell">
+    <div class="auth-card glass">
+      <div class="brand-row">
+        <div class="brand-mark" aria-hidden="true"></div>
+        <div>
+          <span class="eyebrow">Digital Impact V4.5</span>
+          <h1>Suivi, supervision et messagerie temps réel</h1>
+          <p id="loginHint" class="muted" style="margin-top:8px">Chaque agent se connecte avec son identifiant personnel. Le superviseur gère les comptes depuis le tableau de bord.</p>
+        </div>
+      </div>
+      <div class="hero-points">
+        <div class="hero-box"><span>Comptes agents</span><strong>Authentification dédiée</strong></div>
+        <div class="hero-box"><span>Suivi en direct</span><strong>Carte interactive</strong></div>
+        <div class="hero-box"><span>Messagerie</span><strong>Directe et groupée</strong></div>
+      </div>
+      <form id="loginForm" class="login-form">
+        <div class="field-grid">
+          <label>
+            <span>Identifiant</span>
+            <input id="usernameInput" name="username" type="text" autocomplete="username" placeholder="exemple : agent.nord" required />
+          </label>
+          <label>
+            <span>Mot de passe</span>
+            <div style="position:relative;display:flex;align-items:center">
+              <input id="passwordInput" name="password" type="password" autocomplete="current-password" placeholder="Votre mot de passe" required style="flex:1;padding-right:42px" />
+              <button type="button" id="togglePassword" tabindex="-1"
+                style="position:absolute;right:10px;background:none;border:none;cursor:pointer;color:var(--muted);padding:4px;display:flex;align-items:center;font-size:1rem"
+                aria-label="Afficher / masquer le mot de passe">👁</button>
+            </div>
+          </label>
+        </div>
+        <div class="login-actions">
+          <button class="btn btn-primary" type="submit">Se connecter</button>
+        </div>
+        <div class="auth-note">
+          Compte superviseur par défaut :
+          <strong id="defaultAdminLabel">admin</strong>
+        </div>
+      </form>
+    </div>
+  </section>
+
+  <!-- ── App ──────────────────────────────────────────────────────────── -->
+  <div class="shell hidden" id="appShell">
+
+    <!-- Sidebar -->
+    <aside class="sidebar">
+
+      <!-- Profil -->
+      <section class="panel glass floaty">
+        <div class="panel-head">
+          <div>
+            <span class="eyebrow">Session active</span>
+            <h2 id="profileName">Agent</h2>
+          </div>
+          <span class="status-pill" id="profileRole">Agent terrain</span>
+        </div>
+        <div class="mini-grid">
+          <div class="mini-card"><span>Identifiant</span><strong id="profileUsername">—</strong></div>
+          <div class="mini-card"><span>Appareil</span><strong id="profileDevice">—</strong></div>
+          <div class="mini-card"><span>Mode</span><strong id="profileMode">Standard</strong></div>
+          <div class="mini-card"><span>En ligne</span><strong id="onlineCount">0</strong></div>
+        </div>
+      </section>
+
+
+      <!-- Sécurité compte -->
+      <section class="panel glass">
+        <div class="panel-head">
+          <div>
+            <span class="eyebrow">Sécurité</span>
+            <h3>Compte &amp; mot de passe</h3>
+          </div>
+          <span class="panel-chip" id="securityModeChip">Standard</span>
+        </div>
+
+        <div id="securityBanner" class="notice-banner hidden"></div>
+
+        <form id="selfPasswordForm" class="glass-subtle compact-form">
+          <h4>Changer mon mot de passe</h4>
+          <div class="field-grid one">
+            <label><span>Mot de passe actuel</span><input id="currentPasswordInput" type="password" autocomplete="current-password" placeholder="Votre mot de passe actuel" /></label>
+            <label><span>Nouveau mot de passe</span><input id="newPasswordInput" type="password" autocomplete="new-password" placeholder="8 caractères minimum" /></label>
+            <label><span>Confirmation</span><input id="confirmPasswordInput" type="password" autocomplete="new-password" placeholder="Retapez le nouveau mot de passe" /></label>
+          </div>
+          <div class="admin-actions one" style="margin-top:12px">
+            <button class="btn btn-primary" type="submit">Mettre à jour le mot de passe</button>
+          </div>
+        </form>
+      </section>
+
+      <!-- Contrôles -->
+      <section class="panel glass">
+        <div class="panel-head">
+          <div>
+            <span class="eyebrow">Pilotage</span>
+            <h3>Contrôles terrain</h3>
+          </div>
+          <span class="panel-chip" id="serverPill"><span class="pulse"></span>Serveur en ligne</span>
+        </div>
+        <div class="toggle-grid">
+          <label class="toggle-card"><span>Suivre ma position</span><input type="checkbox" id="followToggle" checked /></label>
+          <label class="toggle-card"><span>Animation</span><input type="checkbox" id="motionToggle" checked /></label>
+        </div>
+        <div class="action-grid status-grid">
+          <button class="btn btn-secondary" id="activeBtn">Actif</button>
+          <button class="btn btn-secondary" id="pauseBtn">Pause</button>
+          <button class="btn btn-alert"     id="alertBtn">⚠ Alerte</button>
+        </div>
+        <div class="action-grid">
+          <button class="btn btn-secondary" id="recenterBtn">Recentrer</button>
+          <button class="btn btn-secondary" id="exportRouteBtn" title="Télécharger le trajet affiché en CSV lisible dans Excel">Exporter trajet</button>
+          <button class="btn btn-secondary" id="clearRouteBtn">Effacer trajet</button>
+          <button class="btn btn-secondary" id="demoBtn">Démo GPS</button>
+          <button class="btn btn-secondary" id="logoutBtn">Déconnexion</button>
+        </div>
+      </section>
+
+      <!-- Télémétrie -->
+      <section class="panel glass">
+        <div class="panel-head">
+          <div>
+            <span class="eyebrow">Télémétrie</span>
+            <h3>Données courantes</h3>
+          </div>
+          <span class="panel-chip" id="updatedAt">—</span>
+        </div>
+        <div class="metric-grid">
+          <div class="metric-card"><span>Latitude</span><strong id="latValue">—</strong></div>
+          <div class="metric-card"><span>Longitude</span><strong id="lngValue">—</strong></div>
+          <div class="metric-card"><span>Précision</span><strong id="accuracyValue">—</strong></div>
+          <div class="metric-card"><span>Vitesse</span><strong id="speedValue">—</strong></div>
+          <div class="metric-card"><span>Batterie</span><strong id="batteryValue">—</strong></div>
+          <div class="metric-card"><span>Statut</span><strong id="statusValue">Actif</strong></div>
+          <div class="metric-card"><span>Source</span><strong id="sourceValue">—</strong></div>
+        </div>
+        <p class="telemetry-note" id="telemetryNote">En attente de données GPS.</p>
+      </section>
+
+      <!-- Historique -->
+      <section class="panel glass">
+        <div class="panel-head">
+          <div>
+            <span class="eyebrow">Historique personnel</span>
+            <h3>Mes derniers points</h3>
+          </div>
+          <span class="panel-chip" id="historyCount">0 point</span>
+        </div>
+        <div class="history-list" id="historyList"></div>
+      </section>
+
+    </aside>
+
+    <!-- Main -->
+    <main class="main-stage">
+
+      <!-- Topbar -->
+      <section class="glass topbar">
+        <div>
+          <span class="eyebrow">Digital Impact V4.5</span>
+          <h2>Carte opérationnelle · Messagerie · Supervision</h2>
+        </div>
+        <div class="topbar-pills">
+          <span class="status-pill live"><span class="pulse"></span>Socket.IO</span>
+          <span class="status-pill" id="modePill">Mode standard</span>
+        </div>
+      </section>
+
+      <!-- Carte -->
+      <section class="glass map-panel">
+        <div id="map"></div>
+        <div class="map-overlay overlay-top-left overlay-readable">
+          <span class="eyebrow">Vue d'ensemble</span>
+          <h3 style="margin-bottom:6px">Présence temps réel</h3>
+          <p style="font-size:.83rem">Positions, alertes et messagerie centralisées.</p>
+          <div class="overlay-kpis">
+            <div><span>En ligne</span><strong id="kpiOnline">0</strong></div>
+            <div><span>Points</span><strong id="kpiHistory">0</strong></div>
+            <div><span>Alertes</span><strong id="kpiAlerts">0</strong></div>
+          </div>
+        </div>
+        <div class="map-overlay overlay-bottom-right overlay-readable legend-box">
+          <div><span class="legend-dot self"></span>Mon appareil</div>
+          <div><span class="legend-dot other"></span>Autres agents</div>
+          <div><span class="legend-dot route"></span>Trajet mémorisé</div>
+        </div>
+      </section>
+
+      <!-- Agents + Admin -->
+      <section class="content-grid">
+
+        <!-- Agents -->
+        <article class="panel glass">
+          <div class="panel-head">
+            <div>
+              <span class="eyebrow">Présence</span>
+              <h3>Agents &amp; Superviseurs</h3>
+            </div>
+            <span class="panel-chip" id="presenceStamp">En direct</span>
+          </div>
+          <div class="user-list" id="userList"></div>
+        </article>
+
+        <!-- Admin -->
+        <article class="panel glass">
+          <div class="panel-head">
+            <div>
+              <span class="eyebrow">Administration</span>
+              <h3>Gestion des comptes et diffusions</h3>
+            </div>
+            <span class="panel-chip" id="adminModeChip">Lecture seule</span>
+          </div>
+
+          <div id="adminLocked" class="empty-state">
+            Connectez-vous avec un compte superviseur pour accéder à l'administration.
+          </div>
+
+          <div id="adminArea" class="hidden admin-area">
+            <!-- Stats -->
+            <div class="admin-stats-grid">
+              <div class="metric-card compact"><span>Comptes actifs</span><strong id="adminUsersValue">0</strong></div>
+              <div class="metric-card compact"><span>Points historisés</span><strong id="adminHistoryValue">0</strong></div>
+              <div class="metric-card compact"><span>En alerte</span><strong id="adminAlertValue">0</strong></div>
+              <div class="metric-card compact"><span>Dernier événement</span><strong id="adminLatestEventValue">—</strong></div>
+            </div>
+
+            <!-- Créer compte -->
+            <form id="createAgentForm" class="glass-subtle">
+              <h4>Créer un compte agent</h4>
+              <div class="field-grid three">
+                <label><span>Nom complet</span><input id="agentFullNameInput"  type="text"     placeholder="Nom et prénom"      required /></label>
+                <label><span>Identifiant</span><input id="agentUsernameInput"  type="text"     placeholder="agent.centre"       required /></label>
+                <label><span>Mot de passe</span><input id="agentPasswordInput" type="password" placeholder="Minimum 8 caractères" required /></label>
+              </div>
+              <div class="field-grid three" style="margin-top:10px">
+                <label><span>Fonction</span><input id="agentRoleInput"   type="text" placeholder="Agent terrain" /></label>
+                <label><span>Appareil</span><input id="agentDeviceInput" type="text" placeholder="Terminal mobile" /></label>
+                <label class="switch-inline"><span>Compte superviseur</span><input id="agentAdminInput" type="checkbox" /></label>
+              </div>
+              <div class="admin-actions" style="margin-top:12px">
+                <button class="btn btn-primary"   type="submit">Créer le compte</button>
+                <button class="btn btn-secondary" type="button" id="refreshAdminBtn">Actualiser</button>
+                <button class="btn btn-alert"     type="button" id="criticalAlertBtn">Alerte critique</button>
+              </div>
+            </form>
+
+            <!-- Diffusions -->
+            <div class="glass-subtle">
+              <h4>Diffusions</h4>
+              <div class="field-grid" style="margin-bottom:10px">
+                <label>
+                  <span>Message</span>
+                  <input id="broadcastInput" type="text" placeholder="Message pour tous les agents" />
+                </label>
+                <label>
+                  <span>Canal</span>
+                  <select id="broadcastChannelInput">
+                    <option value="all-agents">Tous les agents</option>
+                    <option value="all-admins">Canal superviseurs</option>
+                  </select>
+                </label>
+              </div>
+              <div class="admin-actions">
+                <button class="btn btn-primary"   type="button" id="broadcastBtn">Diffuser</button>
+                <button class="btn btn-alert"     type="button" id="broadcastCriticalBtn">Diffusion critique</button>
+                <button class="btn btn-secondary" type="button" id="exportUsersBtn">Exporter comptes</button>
+              </div>
+              <div class="admin-actions one" style="margin-top:8px">
+                <button class="btn btn-secondary" type="button" id="exportHistoryBtn">Exporter historique CSV</button>
+              </div>
+            </div>
+
+            <!-- Édition agents -->
+            <div class="glass-subtle">
+              <h4>Édition des comptes</h4>
+              <div class="admin-user-editor" id="adminUserEditor"></div>
+            </div>
+
+            <!-- Journal -->
+            <div class="glass-subtle">
+              <h4>Journal administratif</h4>
+              <div class="admin-events" id="adminEvents"></div>
+            </div>
+          </div>
+        </article>
+      </section>
+
+      <!-- Messagerie -->
+      <section class="panel glass" style="grid-column:1/-1" id="messagingSection">
+        <div class="panel-head">
+          <div>
+            <span class="eyebrow">Communication opérationnelle</span>
+            <h3>Messagerie temps réel</h3>
+          </div>
+          <span class="panel-chip" id="messageStatusPill">Conversation</span>
+        </div>
+
+        <div class="messaging-layout">
+
+          <!-- Thread list -->
+          <div class="thread-sidebar" id="threadList">
+            <div class="thread-sidebar-label">Conversations</div>
+            <!-- thread-btn items injected by app.js -->
+          </div>
+
+          <!-- Chat area -->
+          <div class="chat-area">
+
+            <!-- Header -->
+            <div class="chat-header">
+              <div class="chat-header-left">
+                <div class="chat-hdr-avatar" id="chatHeaderAvatar">—</div>
+                <div>
+                  <span class="chat-hdr-name" id="chatTitle">Sélectionnez une conversation</span>
+                  <span class="chat-hdr-sub"  id="chatMeta">Aucun fil actif</span>
+                </div>
+              </div>
+              <span class="mini-pill" id="chatStatusPill">—</span>
+            </div>
+
+            <!-- Messages -->
+            <div class="msg-list" id="messageList">
+              <div class="empty-state">Sélectionnez une conversation pour afficher les messages.</div>
+            </div>
+
+            <!-- Compose -->
+            <form id="messageForm" class="chat-compose">
+              <label>
+                <span>Message</span>
+                <textarea id="messageInput" rows="3" placeholder="Rédiger un message opérationnel…"></textarea>
+              </label>
+              <div class="compose-actions">
+                <span class="compose-hint" id="composeHint">Ctrl+Entrée pour envoyer</span>
+                <div style="display:flex;gap:10px">
+                  <button class="btn btn-primary" type="submit" id="sendMessageBtn">Envoyer</button>
+                  <button class="btn btn-alert hidden" type="button" id="sendCriticalMessageBtn">Critique</button>
+                </div>
+              </div>
+            </form>
+
+          </div>
+        </div>
+      </section>
+
+    </main>
+  </div>
+
+  <div class="toast-stack" id="toastStack"></div>
+
+  <script src="/socket.io/socket.io.js"></script>
+  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" crossorigin=""></script>
+  <script src="app.js"></script>
+</body>
+</html>

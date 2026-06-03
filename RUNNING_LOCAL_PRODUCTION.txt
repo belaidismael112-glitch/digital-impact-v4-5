@@ -1,0 +1,31 @@
+Digital Impact 4.5.0
+
+Etat     : en marche
+Mode     : Local integre sans Docker
+Adresse  : http://127.0.0.1:3000
+
+Identifiants superviseur
+- utilisateur : admin
+- mot de passe : DigitalImpactAdmin!2026
+
+Demarrage one-click
+- clique sur start pour relancer ou rouvrir l'application
+- clique sur stop pour arreter proprement la pile locale
+- ce fichier (RUNNING_LOCAL_PRODUCTION.txt) garde les infos d'acces
+
+Premier lancement detecte : garde ce mot de passe local en lieu sur.
+
+Logs     : C:\Users\user\Documents\pfe\pfa\.runtime\local-server.log
+
+Notes
+- mode Docker = Nginx + application Node.js + PostgreSQL + OSRM local
+- si Docker n'est pas disponible, le launcher bascule automatiquement sur le mode local integre
+
+
+
+Routing
+-------
+mode : local-stable
+service : aucun
+note : Routing externe desactive. Mode local stable: pas de HTTP 429, trajet GPS brut/professionnel.
+logs osrm locaux : C:\Users\user\Documents\pfe\pfa\.runtime\local-osrm.log

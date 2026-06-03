@@ -1,0 +1,20 @@
+Correction Docker npm registry
+=================================
+
+Problème détecté pendant docker compose up --build:
+- npm ci essayait de télécharger des packages depuis un registry interne OpenAI / applied-caas.
+- Sur le PC utilisateur ce registry est inaccessible, donc Docker build échouait avec ECONNREFUSED.
+
+Correction appliquée:
+- package-lock.json réécrit vers https://registry.npmjs.org/
+- ajout de .npmrc avec registry=https://registry.npmjs.org/
+- Dockerfile force npm ci à utiliser le registry public npm.
+
+Commande recommandée après extraction du ZIP:
+
+cd C:\Users\user\Documents\pfe\pfa_final\Digital_Impact_v4_5_DOCKER_CICD_NPM_PUBLIC_OK
+copy .env.production.example .env.production
+docker compose --env-file .env.production build --no-cache app
+docker compose --env-file .env.production up
+
+OSRM Tunisie doit rester lancé sur le port 5001 avant d'utiliser Démo GPS.

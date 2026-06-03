@@ -1,0 +1,19 @@
+Digital Impact V4.5.0 - version corrigee login admin + user
+
+Comptes garantis au demarrage local:
+
+ADMIN / Superviseur
+Identifiant: admin
+Mot de passe: DigitalImpactAdmin!2026
+
+USER / Agent
+Identifiant: user
+Mot de passe: User12345!
+
+Ce qui a ete corrige:
+- le demarrage local cree/synchronise un compte agent par defaut user.
+- le mot de passe user est force a User12345! a chaque lancement local.
+- admin et user peuvent se connecter en meme temps dans deux navigateurs/fenetres differentes.
+- les comptes crees par admin continuent a fonctionner normalement.
+
+Test automatique execute: 24/24 passed.

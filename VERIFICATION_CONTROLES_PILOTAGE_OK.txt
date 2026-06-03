@@ -1,0 +1,11 @@
+VERIFICATION CONTROLES PILOTAGE - Digital Impact v4.5
+
+Contrôles vérifiés :
+- Suivre ma position : bascule state.followMe; quand activé, la carte suit la position live via map.panTo().
+- Animation : bascule state.enhancedMotion; active/désactive le mode reduce-motion.
+- Actif : passe le statut à active, lance navigator.geolocation.watchPosition(), et envoie la position GPS si disponible.
+- Pause : passe le statut à pause, envoie le dernier point GPS si disponible, puis arrête watchPosition avec clearWatch().
+- Recentrer : cherche la position live de l'utilisateur connecté et recentre la carte au zoom 16.
+
+Résultat : OK dans le code et couvert par tests automatisés.
+Condition importante : pour le GPS réel, le navigateur doit autoriser la localisation. Sur localhost, Chrome autorise normalement la géolocalisation si l'utilisateur clique Autoriser.

@@ -1,0 +1,41 @@
+VERIFICATION - DIGITAL IMPACT V4.5 OSRM TUNISIE + EXPORT TRAJET
+=================================================================
+
+Correctifs appliques
+--------------------
+1) Exporter trajet
+   - Le bouton telecharge maintenant un fichier CSV professionnel en francais.
+   - L'export utilise le trajet actuellement affiche sur la carte.
+   - Il fonctionne avec la Demo GPS, meme si state.myHistory n'est pas encore rafraichi.
+   - Il exporte aussi un agent selectionne quand le superviseur consulte son trajet.
+   - Le CSV contient : utilisateur, identifiant, role, type de trajet, source OSRM,
+     date export, depart, arrivee, distance estimee et tous les points lat/lng.
+
+2) OSRM Tunisie local
+   - .env configure pour http://127.0.0.1:5001
+   - ROUTING_PROVIDER=osrm
+   - OSRM_ENABLED=true
+   - DEMO_OSRM_URL=http://127.0.0.1:5001
+   - DEMO_REQUIRE_REAL_ROUTER=true
+   - DEMO_ALLOW_MANUAL_FALLBACK=false
+   - start.bat verifie/lance OSRM Tunisie avant l'application.
+   - Ajout de START_OSRM_TUNISIA.bat et CHECK_OSRM_TUNISIA.bat.
+
+3) Protection demo
+   - Si OSRM n'est pas disponible, la demo refuse un faux trajet.
+   - L'application ne dessine pas de ligne manuelle au-dessus des batiments.
+
+Tests effectues
+---------------
+- npm test : 521/521 OK
+- node --check sur server.js, src/*.js, public/app.js, scripts/*.js, tests/*.js : OK
+- Smoke API local : /api/health OK, login admin OK, /api/me/route OK
+
+Demarrage recommande
+--------------------
+1) Decompresser dans un nouveau dossier.
+2) Double-cliquer START_OSRM_TUNISIA.bat ou garder la fenetre OSRM deja ouverte.
+3) Double-cliquer start.bat.
+4) Ctrl + F5 dans le navigateur.
+5) Cliquer Effacer puis Demo GPS.
+6) Cliquer Exporter trajet pour telecharger le CSV.

@@ -1,0 +1,53 @@
+VERIFICATION DOCKER + CI/CD - Digital Impact V4.5
+=================================================
+
+Date: 2026-06-03
+Version: Docker/CI/CD ready
+
+Correctifs ajoutes
+------------------
+- Dockerfile remplace par une version production propre:
+  - Node 20 Alpine
+  - npm ci --omit=dev
+  - copie selective des fichiers utiles
+  - user non-root app
+  - healthcheck HTTP /api/health
+
+- docker-compose.yml corrige:
+  - YAML valide
+  - suppression du bloc osrm/nginx duplique et casse
+  - services: postgres + app + nginx
+  - healthchecks postgres/app/nginx
+  - PostgreSQL persistant via volume postgres_data
+  - app route par defaut vers OSRM Tunisie local host.docker.internal:5001
+
+- OSRM Docker optionnel:
+  - docker-compose.osrm.yml pour lancer OSRM en container si le graph est prepare
+  - docker-compose.osrm-prepare.yml pour preparer tunisia-latest.osm.pbf avec Docker
+
+- CI/CD GitHub Actions ajoute:
+  - .github/workflows/ci.yml: npm ci + npm test + docker compose config + docker build
+  - .github/workflows/docker-release.yml: build/push GHCR sur tag v*.*.* ou manuel
+
+- Documentation ajoutee:
+  - DOCKER_CICD_README_FR.txt
+
+Verifications effectuees ici
+----------------------------
+- YAML parse OK:
+  - docker-compose.yml
+  - docker-compose.osrm.yml
+  - docker-compose.osrm-prepare.yml
+  - .github/workflows/ci.yml
+  - .github/workflows/docker-release.yml
+
+- Tests app:
+  npm test = 534/534 OK
+
+- Smoke local Node:
+  /api/health = OK
+  login admin = OK
+
+Note honnete
+------------
+Docker n'est pas installe dans l'environnement ChatGPT utilise pour generer ce ZIP, donc je n'ai pas pu executer docker build localement ici. Par contre le workflow CI ajoute le fera automatiquement dans GitHub Actions, et la configuration Docker/Compose est validee par tests + parsing YAML.

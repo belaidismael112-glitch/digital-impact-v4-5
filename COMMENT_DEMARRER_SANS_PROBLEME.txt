@@ -1,0 +1,41 @@
+DIGITAL IMPACT V4.5 - DEMARRAGE DEMO GPS AVEC OSRM TUNISIE
+===========================================================
+
+Cette version est prete pour le OSRM local que vous avez installe sur Windows.
+Elle utilise uniquement la carte routiere reelle de Tunisie via :
+http://127.0.0.1:5001
+
+DEMARRAGE SIMPLE
+----------------
+1) Double-cliquez sur START_OSRM_TUNISIA.bat
+   - La fenetre doit afficher: running and waiting for requests
+   - Laissez cette fenetre ouverte.
+
+2) Double-cliquez sur start.bat
+   - L'application s'ouvre dans le navigateur.
+
+3) Dans le navigateur :
+   - Faites Ctrl + F5
+   - Cliquez sur Effacer
+   - Cliquez sur Demo GPS
+   - Le trajet doit suivre les rues de la carte, pas les batiments.
+
+EXPORTER TRAJET
+---------------
+Le bouton Exporter trajet telecharge maintenant un fichier CSV en francais.
+Il exporte le trajet actuellement affiche, meme si le trajet vient de la Demo GPS.
+Le fichier contient : utilisateur, type de trajet, source OSRM, depart, arrivee,
+distance estimee et tous les points latitude/longitude.
+
+Si vous voyez "Aucun trajet a exporter", cela veut dire qu'aucun trajet n'est
+encore affiche. Lancez Demo GPS ou attendez un point GPS, puis recliquez.
+
+VERIFICATION OSRM
+-----------------
+Vous pouvez lancer CHECK_OSRM_TUNISIA.bat.
+Si tout va bien, il affiche : OK: OSRM Tunisie fonctionne.
+
+IMPORTANT
+---------
+Ne decompressez pas cette version par-dessus une ancienne version.
+Utilisez un nouveau dossier propre.

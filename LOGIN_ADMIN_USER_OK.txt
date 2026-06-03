@@ -1,0 +1,17 @@
+DIGITAL IMPACT V4.5 - LOGIN FIX DEFINITIF
+
+Cette version force et synchronise les deux comptes a chaque demarrage:
+
+ADMIN
+Identifiant : admin
+Mot de passe : DigitalImpactAdmin!2026
+
+USER / AGENT
+Identifiant : user
+Mot de passe : User12345!
+
+Important:
+- start.bat arrete l'ancien serveur localhost:3000 avant de lancer cette version.
+- Le compte user est cree automatiquement si absent.
+- Le mot de passe user est resynchronise automatiquement a User12345!.
+- Admin et user peuvent etre ouverts en meme temps dans deux navigateurs differents ou en mode prive.
